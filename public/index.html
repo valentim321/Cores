@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8" />
+<title>Sorteio de Cores</title>
+<style>
+body{font-family:Arial;padding:20px}
+#result{margin-top:20px;font-size:20px;font-weight:bold}
+</style>
+</head>
+<body>
+<h2>Sorteio de Cores</h2>
+<label>Nome:</label>
+<input id="name" type="text" />
+<button onclick="sortColor()">Sortear</button>
+<div id="result"></div>
+<table id="table" border="1" cellspacing="0" cellpadding="5" style="margin-top:20px"></table>
+<script>
+async function load() {
+  const res = await fetch('/api/colors');
+  const data = await res.json();
+  render(data);
+}
+function render(data){
+  const table=document.getElementById('table');
+  table.innerHTML='<tr><th>Pessoa</th><th>Cor</th></tr>';
+  for(const [p,c] of Object.entries(data)){
+    table.innerHTML+=`<tr><td>${p}</td><td>${c}</td></tr>`;
+  }
+}
+async function sortColor(){
+  const name=document.getElementById('name').value.trim();
+  if(!name) return;
+  const res=await fetch('/api/colors',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name})});
+  const data=await res.json();
+  document.getElementById('result').innerText='Sua cor: '+data[name];
+  render(data);
+}
+load();
+</script>
+</body>
+</html>
